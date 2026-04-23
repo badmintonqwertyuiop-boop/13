@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎮 20款遊戲｜全能工具箱｜iPad版 🎮</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+            color: white;
+            font-family: -apple-system, system-ui, sans-serif;
+            padding: 8px;
+            padding-top: 55px;
+            min-height: 100vh;
+        }
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(12px);
+            padding: 6px;
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            z-index: 100;
+        }
+        .top-btn { padding: 4px 8px; font-size: 0.55rem; border: none; border-radius: 20px; background: #667eea; color: white; font-weight: bold; cursor: pointer; }
+        .container { max-width: 100%; margin: 0 auto; }
+        .mode-content { display: none; }
+        .mode-content.active { display: block; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px; }
+        .card { background: rgba(255,255,255,0.08); backdrop-filter: blur(8px); border-radius: 16px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .card h3 { font-size: 0.85rem; margin-bottom: 8px; border-left: 3px solid #ffd700; padding-left: 8px; }
+        .btn { background: #667eea; border: none; padding: 4px 8px; border-radius: 20px; color: white; font-weight: bold; cursor: pointer; margin: 2px; font-size: 0.6rem; }
+        .btn-gold { background: #ffd700; color: #1a1a2e; }
+        .input { background: rgba(255,255,255,0.15); border: none; padding: 4px 8px; border-radius: 20px; color: white; margin: 2px; font-size: 0.6rem; width: 100%; }
+        .flex { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .result { margin-top: 6px; padding: 6px; background: rgba(0,0,0,0.3); border-radius: 10px; font-size: 0.65rem; word-break: break-all; }
+        .timer { font-size: 1.2rem; font-family: monospace; text-align: center; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 12px; }
+        .stat { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 16px; font-size: 0.55rem; }
+        .scroll-list { max-height: 150px; overflow-y: auto; }
+        .list-item { padding: 4px; background: rgba(255,255,255,0.05); border-radius: 8px; margin-bottom: 3px; font-size: 0.6rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .cube-display { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .face-group { text-align: center; }
+        .face-label { font-size: 7px; opacity: 0.7; }
+        .face-row { display: flex; gap: 1px; margin-bottom: 1px; }
+        .sticker { width: 22px; height: 22px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+        .chat-area { height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 8px; margin-bottom: 8px; font-size: 0.65rem; }
+        iframe { border-radius: 12px; background: #fff; width: 100%; height: 400px; border: none; }
+        .mine-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; background: #333; padding: 4px; border-radius: 12px; }
+        .mine-cell { aspect-ratio: 1; background: #555; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; cursor: pointer; }
+        .match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .match-card { aspect-ratio: 1; background: #ffd700; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
+        @media (max-width: 600px) {
+            .sticker { width: 18px; height: 18px; font-size: 8px; }
+            .timer { font-size: 1rem; }
+            .top-btn { padding: 3px 5px; font-size: 0.5rem; }
+            iframe { height: 300px; }
+            .match-card { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <button class="top-btn" id="gameBtn">🎮遊戲</button>
+    <button class="top-btn" id="cubeBtn">🧩魔方</button>
+    <button class="top-btn" id="randomBtn">🎲隨機</button>
+    <button class="top-btn" id="toolBtn">⏰工具</button>
+    <button class="top-btn" id="foodBtn">🍔美食</button>
+    <button class="top-btn" id="wikiBtn">📖維基</button>
+    <button class="top-btn" id="baiduBtn">🔍百度</button>
+    <button class="top-btn" id="biliBtn">🎬B站</button>
+    <button class="top-btn" id="aiBtn">🤖AI</button>
+    <button class="top-btn" id="transBtn">🌐翻譯</button>
+    <button class="top-btn" id="studyBtn">📚學習</button>
+    <button class="top-btn" id="lifeBtn">🏠生活</button>
+</div>
+
+<div class="container">
+    <!-- 遊戲模式（20款） -->
+    <div class="mode-content" id="gameContent">
+        <div class="grid">
+            <div class="card"><h3>🐍 貪吃蛇</h3><canvas id="snakeCanvas" width="200" height="200" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="snakeScore">0</span></div><button class="btn" id="snakeResetBtn">重來</button></div>
+            <div class="card"><h3>🔢 2048</h3><canvas id="game2048Canvas" width="200" height="200" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="score2048">0</span></div><button class="btn" id="reset2048Btn">新遊戲</button></div>
+            <div class="card"><h3>🐭 打地鼠</h3><canvas id="whackCanvas" width="200" height="200" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="whackScore">0</span></div><button class="btn" id="whackResetBtn">重來</button></div>
+            <div class="card"><h3>🃏 記憶配對</h3><div id="memoryGame" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px;"></div><button class="btn" id="memoryResetBtn">新遊戲</button></div>
+            <div class="card"><h3>🎯 猜數字</h3><input class="input" id="guessInput"><button class="btn" id="guessBtn">猜</button><div class="result" id="guessResult"></div><button class="btn" id="newGameBtn">新遊戲</button></div>
+            <div class="card"><h3>🧩 俄羅斯方塊</h3><canvas id="tetrisCanvas" width="150" height="300" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="tetrisScore">0</span></div><div class="flex"><button class="btn" id="tetrisLeft">◀</button><button class="btn" id="tetrisRight">▶</button><button class="btn" id="tetrisRotate">🔄</button><button class="btn" id="tetrisDown">▼</button></div><button class="btn" id="tetrisReset">重來</button></div>
+            <div class="card"><h3>🏓 打磚塊</h3><canvas id="brickCanvas" width="250" height="300" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="brickScore">0</span></div><div class="result">👉 手指拖曳板子 👈</div></div>
+            <div class="card"><h3>❌⭕ 井字遊戲</h3><div id="ticTacToe" style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; width:180px;"></div><div class="result" id="tttResult"></div><button class="btn" id="tttReset">重置</button></div>
+            <div class="card"><h3>🔢 數獨</h3><div id="sudokuGrid" style="display:grid; grid-template-columns:repeat(9,1fr); gap:1px; background:#333; padding:2px;"></div><button class="btn" id="sudokuReset">新題目</button></div>
+            <div class="card"><h3>🃏 21點</h3><div class="result" id="blackjackResult"></div><div class="flex"><button class="btn" id="blackjackHit">要牌</button><button class="btn" id="blackjackStand">停牌</button><button class="btn" id="blackjackReset">新遊戲</button></div></div>
+            <div class="card"><h3>🎰 拉霸</h3><div class="flex" style="justify-content:center; gap:10px;"><span id="slot1" class="stat">🍒</span><span id="slot2" class="stat">🍒</span><span id="slot3" class="stat">🍒</span></div><button class="btn" id="slotBtn">拉霸</button><div class="result" id="slotResult"></div></div>
+            <div class="card"><h3>⚡ 點擊速度</h3><button class="btn btn-gold" id="clickTestBtn">開始測試</button><div class="result" id="clickTestResult">點擊開始</div></div>
+            <div class="card"><h3>🎯 反應力</h3><div id="reactionBox" style="width:100%; height:100px; background:#e74c3c; border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer;">點擊開始</div><div class="result" id="reactionResult"></div></div>
+            <div class="card"><h3>💎 寶石方塊</h3><canvas id="gemCanvas" width="200" height="200" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="gemScore">0</span></div><button class="btn" id="gemReset">新遊戲</button></div>
+            <div class="card"><h3>📦 推箱子</h3><canvas id="sokobanCanvas" width="200" height="200" style="background:#222; border-radius:12px;"></canvas><div class="flex"><button class="btn" id="sokoUp">▲</button><button class="btn" id="sokoDown">▼</button><button class="btn" id="sokoLeft">◀</button><button class="btn" id="sokoRight">▶</button></div><button class="btn" id="sokoReset">重來</button></div>
+            <div class="card"><h3>💣 踩地雷</h3><div id="mineGrid" class="mine-grid"></div><button class="btn" id="mineResetBtn">新遊戲</button></div>
+            <div class="card"><h3>🔄 連連看</h3><div id="matchGrid" class="match-grid"></div><button class="btn" id="matchResetBtn">新遊戲</button></div>
+            <div class="card"><h3>🎱 彈珠台</h3><canvas id="pinballCanvas" width="250" height="300" style="background:#222; border-radius:12px;"></canvas><div>得分:<span id="pinballScore">0</span></div><div class="result">👉 手指拖曳板子 👈</div></div>
+            <div class="card"><h3>🏓 乒乓球</h3><canvas id="pingpongCanvas" width="300" height="200" style="background:#222; border-radius:12px;"></canvas><div>左:<span id="leftScore">0</span> 右:<span id="rightScore">0</span></div><div class="result">👉 左右手指拖曳 👈</div></div>
+            <div class="card"><h3>🗺️ 迷宮</h3><div id="mazeGrid" style="display:grid; grid-template-columns:repeat(10,1fr); gap:1px; background:#333; padding:4px; border-radius:12px;"></div><button class="btn" id="mazeResetBtn">新迷宮</button><div class="result" id="mazeResult"></div></div>
+        </div>
+    </div>
+
+    <!-- 魔方模式 -->
+    <div class="mode-content" id="cubeContent">
+        <div class="grid">
+            <div class="card"><h3>🧩 魔方</h3><div class="cube-display" id="cubeDisplay"></div><div class="flex"><button class="btn" id="scrambleBtn">打亂</button><button class="btn" id="resetViewBtn">重置</button></div><div class="timer" id="timerDisplay">00:00.00</div><div class="flex"><div class="stat">📊<span id="currentTime">0.00</span>s</div><div class="stat">🏆<span id="bestTime">--</span>s</div><div class="stat">📈Ao5:<span id="ao5">--</span></div></div><div class="flex"><button class="btn" id="startBtn">▶</button><button class="btn" id="stopBtn">⏸</button><button class="btn" id="resetBtn">🔄</button></div><div class="result" id="scrambleFormula"></div><div class="result"><button class="btn" id="clearAllScoresBtn" style="background:#e74c3c">清空成績</button><div id="scoresList" class="scroll-list"></div></div></div>
+            <div class="card"><h3>📖 魔方教學</h3><div class="result">層先法7步驟：底十字→底角塊→中棱塊→頂十字→頂面位→頂角塊→頂棱塊</div><div class="result">核心公式：R U R' U'（上左下右）</div></div>
+        </div>
+    </div>
+
+    <!-- 隨機工具 -->
+    <div class="mode-content" id="randomContent">
+        <div class="grid"><div class="card"><h3>🎲 隨機工具</h3><div class="flex"><button class="btn" id="coinBtn">🪙硬幣</button><button class="btn" id="diceBtn">🎲骰子</button><button class="btn" id="lotteryBtn">📜抽籤</button><button class="btn" id="fortuneBtn">🔮運勢</button><button class="btn" id="randNumBtn">🔢亂數</button><button class="btn" id="cardBtn">🃏抽牌</button></div><div class="result" id="randomResult">點擊按鈕</div></div></div>
+    </div>
+
+    <!-- 實用工具 -->
+    <div class="mode-content" id="toolContent">
+        <div class="grid">
+            <div class="card"><h3>⏰ 倒數計時器</h3><div class="flex"><input class="input" id="cdSec" value="60"><button class="btn" id="cdBtn">開始</button></div><div class="result" id="cdDisplay"></div></div>
+            <div class="card"><h3>⚖️ BMI計算</h3><div class="flex"><input class="input" id="height" placeholder="身高cm"><input class="input" id="weight" placeholder="體重kg"><button class="btn" id="bmiBtn">計算</button></div><div class="result" id="healthResult"></div></div>
+            <div class="card"><h3>📏 單位換算</h3><div class="flex"><input class="input" id="convertVal"><select id="convertType" class="input"><option>cm↔吋</option><option>kg↔磅</option><option>℃↔℉</option></select><button class="btn" id="convertBtn">換算</button></div><div class="result" id="convertResult"></div></div>
+        </div>
+    </div>
+
+    <!-- 美食模式 -->
+    <div class="mode-content" id="foodContent">
+        <div class="grid"><div class="card"><h3>🍔 美食推薦</h3><div class="flex"><button class="btn btn-gold" id="foodRandomBtn">🎲隨機</button><button class="btn" id="foodBreakfastBtn">🍳早餐</button><button class="btn" id="foodLunchBtn">🍱午餐</button><button class="btn" id="foodDinnerBtn">🍲晚餐</button></div><div class="flex"><button class="btn" id="foodDessertBtn">🍰甜點</button><button class="btn" id="foodDrinkBtn">🥤飲料</button></div><div class="result" id="foodResult">點擊按鈕</div></div></div>
+    </div>
+
+    <!-- 維基百科（行動版） -->
+    <div class="mode-content" id="wikiContent">
+        <div class="grid"><div class="card"><h3>📖 維基百科</h3><div class="flex"><input class="input" id="wikiKeyword" placeholder="搜尋條目" value="魔方"><button class="btn" id="wikiSearchBtn">🔍搜尋</button></div><iframe id="wikiIframe" src="https://zh.m.wikipedia.org/wiki/%E9%AD%94%E6%96%B9"></iframe></div></div>
+    </div>
+
+    <!-- 百度（行動版） -->
+    <div class="mode-content" id="baiduContent">
+        <div class="grid"><div class="card"><h3>🔍 百度搜尋</h3><div class="flex"><input class="input" id="baiduKeyword" placeholder="關鍵字" value="魔方"><button class="btn" id="baiduSearchBtn">🔍搜尋</button></div><iframe id="baiduIframe" src="https://m.baidu.com/s?word=魔方"></iframe></div></div>
+    </div>
+
+    <!-- B站（行動版） -->
+    <div class="mode-content" id="biliContent">
+        <div class="grid"><div class="card"><h3>🎬 B站（行動版）</h3><div class="flex"><input class="input" id="biliKeyword" placeholder="搜尋關鍵字" value="魔方教學"><button class="btn" id="searchBiliBtn">🔍搜尋</button><button class="btn" id="biliHomeBtn">🏠首頁</button></div><iframe id="biliIframe" src="https://m.bilibili.com/"></iframe><div class="result">✅ 點擊影片會在新分頁播放（B站官方限制）</div></div></div>
+    </div>
+
+    <!-- AI助手 -->
+    <div class="mode-content" id="aiContent">
+        <div class="grid"><div class="card"><h3>🤖 AI 助手</h3><div id="chatMessages" class="chat-area"></div><div class="flex"><input class="input" id="chatInput" placeholder="問任何問題..."><button class="btn" id="sendChatBtn">發送</button></div></div></div>
+    </div>
+
+    <!-- 翻譯工具 -->
+    <div class="mode-content" id="transContent">
+        <div class="grid"><div class="card"><h3>🌐 翻譯工具</h3><div class="flex"><select id="transFrom" class="input"><option value="zh">中文</option><option value="en">英文</option></select><span>→</span><select id="transTo" class="input"><option value="en">英文</option><option value="zh">中文</option></select></div><textarea id="transInput" rows="2" class="input" placeholder="輸入文字..."></textarea><button class="btn btn-gold" id="transBtnGo">翻譯</button><div id="transResult" class="result"></div></div></div>
+    </div>
+
+    <!-- 學習工具 -->
+    <div class="mode-content" id="studyContent">
+        <div class="grid">
+            <div class="card"><h3>📚 英文單字</h3><button class="btn" id="randomWordBtn">🎲 隨機單字</button><div class="result" id="wordResult"></div><div id="wordList" class="scroll-list"></div></div>
+            <div class="card"><h3>📜 成語大全</h3><button class="btn" id="randomIdiomBtn">🎲 隨機成語</button><div class="result" id="idiomResult"></div></div>
+            <div class="card"><h3>💬 名言佳句</h3><button class="btn" id="randomQuoteBtn">🎲 隨機名言</button><div class="result" id="quoteResult"></div></div>
+        </div>
+    </div>
+
+    <!-- 生活工具 -->
+    <div class="mode-content" id="lifeContent">
+        <div class="grid">
+            <div class="card"><h3>✅ 待辦清單</h3><div class="flex"><input class="input" id="todoInput"><button class="btn" id="addTodoBtn">新增</button></div><div id="todoList" class="scroll-list"></div></div>
+            <div class="card"><h3>📝 筆記本</h3><textarea id="notepad" rows="2" style="width:100%; background:rgba(255,255,255,0.1); border:none; border-radius:12px; padding:8px; color:white; font-size:0.6rem;"></textarea><button class="btn" id="saveNoteBtn">儲存</button></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 模式切換
+    const modes = ['game', 'cube', 'random', 'tool', 'food', 'wiki', 'baidu', 'bili', 'ai', 'trans', 'study', 'life'];
+    modes.forEach(m => { 
+        document.getElementById(`${m}Btn`).onclick = () => {
+            document.querySelectorAll('.mode-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`${m}Content`).classList.add('active');
+        };
+    });
+    document.getElementById('gameContent').classList.add('active');
+
+    // 魔方核心
+    const colorsEmoji = ['⬜','🟨','🟥','🟧','🟦','🟩'], bgColors = ['#fff','#ffd700','#ff4757','#ffa502','#1e90ff','#2ed573'];
+    let cubeState = {U:Array(9).fill(0),D:Array(9).fill(1),F:Array(9).fill(2),B:Array(9).fill(3),L:Array(9).fill(4),R:Array(9).fill(5)};
+    function renderCube(){ let c=document.getElementById('cubeDisplay'); c.innerHTML=''; let o=['U','L','F','R','B','D'],lbl=['上','左','前','右','後','下']; for(let i=0;i<o.length;i++){ let g=document.createElement('div'); g.className='face-group'; let lb=document.createElement('div'); lb.className='face-label'; lb.textContent=lbl[i]; g.appendChild(lb); let s=cubeState[o[i]]; for(let r=0;r<3;r++){ let row=document.createElement('div'); row.className='face-row'; for(let c2=0;c2<3;c2++){ let st=document.createElement('div'); st.className='sticker'; let idx=r*3+c2; st.style.backgroundColor=bgColors[s[idx]]; st.textContent=colorsEmoji[s[idx]]; row.appendChild(st); } g.appendChild(row); } c.appendChild(g); } }
+    function rotateFace(f,cw){ let s=cubeState[f], n=[...s]; if(cw){ n[0]=s[6];n[1]=s[3];n[2]=s[0];n[3]=s[7];n[4]=s[4];n[5]=s[1];n[6]=s[8];n[7]=s[5];n[8]=s[2]; } else { n[0]=s[2];n[1]=s[5];n[2]=s[8];n[3]=s[1];n[4]=s[4];n[5]=s[7];n[6]=s[0];n[7]=s[3];n[8]=s[6]; } cubeState[f]=n; }
+    function rotateAdj(f,cw){
+        if(f==='U'){ let t=[...cubeState.F.slice(0,3)]; if(cw){ cubeState.F[0]=cubeState.R[0];cubeState.F[1]=cubeState.R[1];cubeState.F[2]=cubeState.R[2]; cubeState.R[0]=cubeState.B[0];cubeState.R[1]=cubeState.B[1];cubeState.R[2]=cubeState.B[2]; cubeState.B[0]=cubeState.L[0];cubeState.B[1]=cubeState.L[1];cubeState.B[2]=cubeState.L[2]; cubeState.L[0]=t[0];cubeState.L[1]=t[1];cubeState.L[2]=t[2]; } else { cubeState.F[0]=cubeState.L[0];cubeState.F[1]=cubeState.L[1];cubeState.F[2]=cubeState.L[2]; cubeState.L[0]=cubeState.B[0];cubeState.L[1]=cubeState.B[1];cubeState.L[2]=cubeState.B[2]; cubeState.B[0]=cubeState.R[0];cubeState.B[1]=cubeState.R[1];cubeState.B[2]=cubeState.R[2]; cubeState.R[0]=t[0];cubeState.R[1]=t[1];cubeState.R[2]=t[2]; } }
+        else if(f==='D'){ let t=[...cubeState.F.slice(6,9)]; if(cw){ cubeState.F[6]=cubeState.L[6];cubeState.F[7]=cubeState.L[7];cubeState.F[8]=cubeState.L[8]; cubeState.L[6]=cubeState.B[6];cubeState.L[7]=cubeState.B[7];cubeState.L[8]=cubeState.B[8]; cubeState.B[6]=cubeState.R[6];cubeState.B[7]=cubeState.R[7];cubeState.B[8]=cubeState.R[8]; cubeState.R[6]=t[0];cubeState.R[7]=t[1];cubeState.R[8]=t[2]; } else { cubeState.F[6]=cubeState.R[6];cubeState.F[7]=cubeState.R[7];cubeState.F[8]=cubeState.R[8]; cubeState.R[6]=cubeState.B[6];cubeState.R[7]=cubeState.B[7];cubeState.R[8]=cubeState.B[8]; cubeState.B[6]=cubeState.L[6];cubeState.B[7]=cubeState.L[7];cubeState.B[8]=cubeState.L[8]; cubeState.L[6]=t[0];cubeState.L[7]=t[1];cubeState.L[8]=t[2]; } }
+        else if(f==='F'){ let t=[...cubeState.U.slice(6,9)]; if(cw){ cubeState.U[6]=cubeState.L[8];cubeState.U[7]=cubeState.L[5];cubeState.U[8]=cubeState.L[2]; cubeState.L[2]=cubeState.D[2];cubeState.L[5]=cubeState.D[1];cubeState.L[8]=cubeState.D[0]; cubeState.D[0]=cubeState.R[0];cubeState.D[1]=cubeState.R[3];cubeState.D[2]=cubeState.R[6]; cubeState.R[0]=t[0];cubeState.R[3]=t[1];cubeState.R[6]=t[2]; } else { cubeState.U[6]=cubeState.R[0];cubeState.U[7]=cubeState.R[3];cubeState.U[8]=cubeState.R[6]; cubeState.R[0]=cubeState.D[0];cubeState.R[3]=cubeState.D[1];cubeState.R[6]=cubeState.D[2]; cubeState.D[0]=cubeState.L[8];cubeState.D[1]=cubeState.L[5];cubeState.D[2]=cubeState.L[2]; cubeState.L[2]=t[2];cubeState.L[5]=t[1];cubeState.L[8]=t[0]; } }
+        else if(f==='B'){ let t=[...cubeState.U.slice(0,3)]; if(cw){ cubeState.U[0]=cubeState.R[2];cubeState.U[1]=cubeState.R[5];cubeState.U[2]=cubeState.R[8]; cubeState.R[2]=cubeState.D[8];cubeState.R[5]=cubeState.D[7];cubeState.R[8]=cubeState.D[6]; cubeState.D[6]=cubeState.L[0];cubeState.D[7]=cubeState.L[3];cubeState.D[8]=cubeState.L[6]; cubeState.L[0]=t[2];cubeState.L[3]=t[1];cubeState.L[6]=t[0]; } else { cubeState.U[0]=cubeState.L[6];cubeState.U[1]=cubeState.L[3];cubeState.U[2]=cubeState.L[0]; cubeState.L[0]=cubeState.D[6];cubeState.L[3]=cubeState.D[7];cubeState.L[6]=cubeState.D[8]; cubeState.D[6]=cubeState.R[8];cubeState.D[7]=cubeState.R[5];cubeState.D[8]=cubeState.R[2]; cubeState.R[2]=t[0];cubeState.R[5]=t[1];cubeState.R[8]=t[2]; } }
+        else if(f==='L'){ let t=[cubeState.U[0],cubeState.U[3],cubeState.U[6]]; if(cw){ cubeState.U[0]=cubeState.B[8];cubeState.U[3]=cubeState.B[5];cubeState.U[6]=cubeState.B[2]; cubeState.B[2]=cubeState.D[0];cubeState.B[5]=cubeState.D[3];cubeState.B[8]=cubeState.D[6]; cubeState.D[0]=cubeState.F[0];cubeState.D[3]=cubeState.F[3];cubeState.D[6]=cubeState.F[6]; cubeState.F[0]=t[0];cubeState.F[3]=t[1];cubeState.F[6]=t[2]; } else { cubeState.U[0]=cubeState.F[0];cubeState.U[3]=cubeState.F[3];cubeState.U[6]=cubeState.F[6]; cubeState.F[0]=cubeState.D[0];cubeState.F[3]=cubeState.D[3];cubeState.F[6]=cubeState.D[6]; cubeState.D[0]=cubeState.B[2];cubeState.D[3]=cubeState.B[5];cubeState.D[6]=cubeState.B[8]; cubeState.B[2]=t[2];cubeState.B[5]=t[1];cubeState.B[8]=t[0]; } }
+        else if(f==='R'){ let t=[cubeState.U[2],cubeState.U[5],cubeState.U[8]]; if(cw){ cubeState.U[2]=cubeState.F[2];cubeState.U[5]=cubeState.F[5];cubeState.U[8]=cubeState.F[8]; cubeState.F[2]=cubeState.D[2];cubeState.F[5]=cubeState.D[5];cubeState.F[8]=cubeState.D[8]; cubeState.D[2]=cubeState.B[6];cubeState.D[5]=cubeState.B[3];cubeState.D[8]=cubeState.B[0]; cubeState.B[0]=t[2];cubeState.B[3]=t[1];cubeState.B[6]=t[0]; } else { cubeState.U[2]=cubeState.B[6];cubeState.U[5]=cubeState.B[3];cubeState.U[8]=cubeState.B[0]; cubeState.B[0]=cubeState.D[8];cubeState.B[3]=cubeState.D[5];cubeState.B[6]=cubeState.D[2]; cubeState.D[2]=cubeState.F[2];cubeState.D[5]=cubeState.F[5];cubeState.D[8]=cubeState.F[8]; cubeState.F[2]=t[0];cubeState.F[5]=t[1];cubeState.F[8]=t[2]; } }
+    }
+    function applyMove(m){ let f=m[0], p=m.includes("'"), d=m.includes("2"), t=d?2:(p?3:1); for(let i=0;i<t;i++){ if(f==='U'){rotateFace('U',true);rotateAdj('U',true);} else if(f==='D'){rotateFace('D',true);rotateAdj('D',true);} else if(f==='F'){rotateFace('F',true);rotateAdj('F',true);} else if(f==='B'){rotateFace('B',true);rotateAdj('B',true);} else if(f==='L'){rotateFace('L',true);rotateAdj('L',true);} else if(f==='R'){rotateFace('R',true);rotateAdj('R',true);} } renderCube(); }
+    function randomScramble(){ let ms=['U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2','L',"L'",'L2','R',"R'",'R2']; let s=[]; for(let i=0;i<20;i++){ let m=ms[Math.floor(Math.random()*ms.length)]; s.push(m); applyMove(m); } document.getElementById('scrambleFormula').innerHTML=s.join('·'); }
+    let timerInt=null,timerRun=false,elapsed=0; let best=localStorage.best?parseFloat(localStorage.best):Infinity; let timesList=JSON.parse(localStorage.timesList||'[]');
+    function fmt(ms){ let s=Math.floor(ms/1000); let c=Math.floor((ms%1000)/10); return `${s}.${c.toString().padStart(2,'0')}`; }
+    function updateTimer(){ document.getElementById('timerDisplay').innerHTML=fmt(elapsed); document.getElementById('currentTime').innerHTML=(elapsed/1000).toFixed(2); }
+    function renderScoresList(){ let div=document.getElementById('scoresList'); if(!div) return; if(timesList.length===0){ div.innerHTML='暫無成績'; return; } div.innerHTML=''; for(let i=0;i<Math.min(timesList.length,10);i++){ let item=document.createElement('div'); item.className='list-item'; item.innerHTML=`<span>${i+1}. ${timesList[i].toFixed(2)}秒</span><button class="btn" style="background:#e74c3c;padding:2px 6px" onclick="deleteScore(${i})">刪</button>`; div.appendChild(item); } }
+    window.deleteScore=(i)=>{ if(confirm('刪除？')){ timesList.splice(i,1); localStorage.timesList=JSON.stringify(timesList); if(timesList.length>0){ let nb=Math.min(...timesList); localStorage.best=nb; document.getElementById('bestTime').innerHTML=nb.toFixed(2); } else { localStorage.removeItem('best'); document.getElementById('bestTime').innerHTML='--'; } renderScoresList(); } };
+    function saveTime(sec){ if(sec<=0) return; timesList.unshift(sec); if(timesList.length>30) timesList.pop(); localStorage.timesList=JSON.stringify(timesList); let nb=Math.min(...timesList); localStorage.best=nb; document.getElementById('bestTime').innerHTML=nb.toFixed(2); if(timesList.length>=5){ let a5=timesList.slice(0,5); a5.sort((a,b)=>a-b); document.getElementById('ao5').innerHTML=((a5[1]+a5[2]+a5[3])/3).toFixed(2); } renderScoresList(); }
+    document.getElementById('startBtn').onclick=()=>{ if(timerRun) return; timerRun=true; let start=Date.now()-elapsed; timerInt=setInterval(()=>{ elapsed=Date.now()-start; updateTimer(); },10); };
+    document.getElementById('stopBtn').onclick=()=>{ if(timerInt) clearInterval(timerInt); if(timerRun) saveTime(elapsed/1000); timerRun=false; };
+    document.getElementById('resetBtn').onclick=()=>{ if(timerInt) clearInterval(timerInt); timerRun=false; elapsed=0; updateTimer(); };
+    document.getElementById('scrambleBtn').onclick=()=>{ randomScramble(); };
+    document.getElementById('resetViewBtn').onclick=()=>{ renderCube(); };
+    document.getElementById('clearAllScoresBtn').onclick=()=>{ if(confirm('清空所有成績？')){ timesList=[]; localStorage.removeItem('timesList'); localStorage.removeItem('best'); document.getElementById('bestTime').innerHTML='--'; document.getElementById('ao5').innerHTML='--'; renderScoresList(); } };
+    renderCube(); randomScramble(); if(best!==Infinity) document.getElementById('bestTime').innerHTML=best.toFixed(2); renderScoresList();
+
+    // 隨機工具
+    let rd=document.getElementById('randomResult');
+    document.getElementById('coinBtn').onclick=()=>{ rd.innerHTML=Math.random()<0.5?'正面':'反面'; };
+    document.getElementById('diceBtn').onclick=()=>{ rd.innerHTML=Math.floor(Math.random()*6)+1; };
+    document.getElementById('lotteryBtn').onclick=()=>{ let items=['大吉','中吉','小吉','末吉','凶']; rd.innerHTML=items[Math.floor(Math.random()*5)]; };
+    document.getElementById('fortuneBtn').onclick=()=>{ let f=['🌟大吉','⭐中吉','✨小吉','🌙末吉','💧凶']; rd.innerHTML=f[Math.floor(Math.random()*5)]; };
+    document.getElementById('randNumBtn').onclick=()=>{ rd.innerHTML=Math.floor(Math.random()*100)+1; };
+    document.getElementById('cardBtn').onclick=()=>{ let cards=['A','2','3','4','5','6','7','8','9','10','J','Q','K']; let suits=['♠','♥','♣','♦']; rd.innerHTML=cards[Math.floor(Math.random()*13)]+suits[Math.floor(Math.random()*4)]; };
+
+    // 實用工具
+    let cdInt=null; document.getElementById('cdBtn').onclick=()=>{ if(cdInt) clearInterval(cdInt); let s=parseInt(document.getElementById('cdSec').value); let d=document.getElementById('cdDisplay'); cdInt=setInterval(()=>{ if(s<=0){ clearInterval(cdInt); d.innerHTML='⏰時間到！'; } else { d.innerHTML=`${s}秒`; s--; } },1000); };
+    let swInt=null, swMs=0; document.getElementById('stopwatchBtn').onclick=()=>{ if(swInt) clearInterval(swInt); let start=Date.now()-swMs; swInt=setInterval(()=>{ swMs=Date.now()-start; let s=Math.floor(swMs/1000); let c=Math.floor((swMs%1000)/10); document.getElementById('stopwatchDisplay').innerHTML=`${s}.${c.toString().padStart(2,'0')}`; },10); };
+    document.getElementById('bmiBtn').onclick=()=>{ let h=parseFloat(document.getElementById('height').value)/100; let w=parseFloat(document.getElementById('weight').value); if(h&&w){ let b=w/(h*h); let s=b<18.5?'過輕':b<24?'正常':b<27?'過重':'肥胖'; document.getElementById('healthResult').innerHTML=`BMI:${b.toFixed(1)}(${s})`; } };
+    document.getElementById('convertBtn').onclick=()=>{ let t=document.getElementById('convertType').value; let v=parseFloat(document.getElementById('convertVal').value); let r=''; if(t==='cm↔吋') r=`${v}cm=${(v/2.54).toFixed(2)}吋`; else if(t==='kg↔磅') r=`${v}kg=${(v*2.2046).toFixed(2)}磅`; else r=`${v}°C=${(v*9/5+32).toFixed(2)}°F`; document.getElementById('convertResult').innerHTML=r; };
+
+    // 美食
+    const foods={random:['🍔漢堡','🍕披薩','🍜拉麵','🍚排骨飯','🥟水餃','🍣壽司','🍗炸雞','🌮墨西哥捲','🥗沙拉','🍲火鍋'],breakfast:['🥛豆漿蛋餅','🍞吐司','🥐可頌','🥣燕麥粥'],lunch:['🍱便當','🍜牛肉麵','🍛咖哩飯','🥪三明治'],dinner:['🍲火鍋','🍣日式定食','🥩牛排','🍝義大利麵'],dessert:['🍰蛋糕','🍦冰淇淋','🍩甜甜圈','🧁馬卡龍'],drink:['🥤珍珠奶茶','☕咖啡','🧃果汁','🥛鮮奶']};
+    document.getElementById('foodRandomBtn').onclick=()=>{ let f=foods.random; document.getElementById('foodResult').innerHTML=f[Math.floor(Math.random()*f.length)]; };
+    document.getElementById('foodBreakfastBtn').onclick=()=>{ let f=foods.breakfast; document.getElementById('foodResult').innerHTML=`🍳 ${f[Math.floor(Math.random()*f.length)]}`; };
+    document.getElementById('foodLunchBtn').onclick=()=>{ let f=foods.lunch; document.getElementById('foodResult').innerHTML=`🍽️ ${f[Math.floor(Math.random()*f.length)]}`; };
+    document.getElementById('foodDinnerBtn').onclick=()=>{ let f=foods.dinner; document.getElementById('foodResult').innerHTML=`🍽️ ${f[Math.floor(Math.random()*f.length)]}`; };
+    document.getElementById('foodDessertBtn').onclick=()=>{ let f=foods.dessert; document.getElementById('foodResult').innerHTML=`🍰 ${f[Math.floor(Math.random()*f.length)]}`; };
+    document.getElementById('foodDrinkBtn').onclick=()=>{ let f=foods.drink; document.getElementById('foodResult').innerHTML=`🥤 ${f[Math.floor(Math.random()*f.length)]}`; };
+
+    // 維基百科
+    document.getElementById('wikiSearchBtn').onclick=()=>{ let kw=document.getElementById('wikiKeyword').value; document.getElementById('wikiIframe').src=`https://zh.m.wikipedia.org/wiki/${encodeURIComponent(kw)}`; };
+    
+    // 百度
+    document.getElementById('baiduSearchBtn').onclick=()=>{ let kw=document.getElementById('baiduKeyword').value; document.getElementById('baiduIframe').src=`https://m.baidu.com/s?word=${encodeURIComponent(kw)}`; };
+    
+    // B站
+    document.getElementById('searchBiliBtn').onclick=()=>{ let kw=document.getElementById('biliKeyword').value; document.getElementById('biliIframe').src=`https://m.bilibili.com/search?keyword=${encodeURIComponent(kw)}`; };
+    document.getElementById('biliHomeBtn').onclick=()=>{ document.getElementById('biliIframe').src='https://m.bilibili.com/'; };
+
+    // AI對話
+    let chatDiv=document.getElementById('chatMessages');
+    function addMsg(sender,text,isUser=false){ let d=document.createElement('div'); d.style.margin='4px 0'; d.style.textAlign=isUser?'right':'left'; d.style.color=isUser?'#ffd700':'#fff'; d.innerHTML=`<strong>${sender}:</strong> ${text}`; chatDiv.appendChild(d); chatDiv.scrollTop=chatDiv.scrollHeight; }
+    function smartAI(q){
+        let ql=q.toLowerCase();
+        let mathMatch=q.match(/(\d+)\s*([\+\-\*\/x÷])\s*(\d+)/);
+        if(mathMatch){ let a=parseFloat(mathMatch[1]),b=parseFloat(mathMatch[3]),op=mathMatch[2]; if(op==='+') return `${a}+${b}=${a+b}`; if(op==='-') return `${a}-${b}=${a-b}`; if(op==='*'||op==='x') return `${a}×${b}=${a*b}`; if(op==='/') return b!==0?`${a}÷${b}=${(a/b).toFixed(2)}`:'除數不能為0'; }
+        if(ql.includes('魔方')) return '層先法7步驟：底十字→底角塊→中棱塊→頂十字→頂面位→頂角塊→頂棱塊。公式：R U R\' U\'';
+        if(ql.includes('現在幾點')) return `現在時間：${new Date().toLocaleTimeString()}`;
+        if(ql.includes('你好')) return '你好！我是AI助手！';
+        if(ql.includes('笑話')) return '為什麼手機不能去北極？因為會變「冰」果手機！';
+        return `關於「${q}」，可問我數學、魔方等！`;
+    }
+    document.getElementById('sendChatBtn').onclick=()=>{ let inp=document.getElementById('chatInput'); let q=inp.value.trim(); if(q){ addMsg('你',q,true); inp.value=''; setTimeout(()=>{ addMsg('AI',smartAI(q)); },100); } };
+    addMsg('AI','你好！可問數學、魔方、時間、笑話等');
+
+    // 翻譯
+    document.getElementById('transBtnGo').onclick=async()=>{ let text=document.getElementById('transInput').value; let from=document.getElementById('transFrom').value; let to=document.getElementById('transTo').value; if(!text){ document.getElementById('transResult').innerHTML='請輸入文字'; return; } document.getElementById('transResult').innerHTML='翻譯中...'; try{ let url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`; let res=await fetch(url); let data=await res.json(); document.getElementById('transResult').innerHTML=`📝 ${data.responseData.translatedText}`; }catch(e){ document.getElementById('transResult').innerHTML='翻譯失敗'; } };
+
+    // 學習工具
+    const words = [
+        {word: "apple", meaning: "蘋果"}, {word: "book", meaning: "書"}, {word: "cat", meaning: "貓"},
+        {word: "dog", meaning: "狗"}, {word: "elephant", meaning: "大象"}, {word: "flower", meaning: "花"},
+        {word: "green", meaning: "綠色"}, {word: "happy", meaning: "快樂"}, {word: "ice", meaning: "冰"},
+        {word: "jump", meaning: "跳"}, {word: "king", meaning: "國王"}, {word: "love", meaning: "愛"}
+    ];
+    const idioms = ['一心一意', '三心二意', '五光十色', '七上八下', '九牛一毛', '十全十美', '百發百中', '千變萬化'];
+    const quotes = ['「天才是1%靈感加99%汗水」-愛迪生', '「學而不思則罔」-孔子', '「活在當下」', '「永不放棄」'];
+    function displayRandomWord() { let w = words[Math.floor(Math.random() * words.length)]; document.getElementById('wordResult').innerHTML = `📖 ${w.word} : ${w.meaning}`; }
+    function displayWordList() { let div = document.getElementById('wordList'); div.innerHTML = ''; words.forEach(w => { let item = document.createElement('div'); item.className = 'list-item'; item.innerHTML = `<span>${w.word}</span><span style="color:#ffd700;">${w.meaning}</span>`; div.appendChild(item); }); }
+    document.getElementById('randomWordBtn').onclick = displayRandomWord;
+    document.getElementById('randomIdiomBtn').onclick = () => { document.getElementById('idiomResult').innerHTML = `📜 ${idioms[Math.floor(Math.random() * idioms.length)]}`; };
+    document.getElementById('randomQuoteBtn').onclick = () => { document.getElementById('quoteResult').innerHTML = `💬 ${quotes[Math.floor(Math.random() * quotes.length)]}`; };
+    displayRandomWord(); displayWordList();
+
+    // 生活工具
+    let todos=JSON.parse(localStorage.todos||'[]');
+    function renderTodos(){ let div=document.getElementById('todoList'); if(!div)return; div.innerHTML=''; todos.forEach((t,i)=>{ let item=document.createElement('div'); item.className='list-item'; item.innerHTML=`<span>${t}</span><button class="btn" style="background:#e74c3c;padding:2px 6px" onclick="delTodo(${i})">刪</button>`; div.appendChild(item); }); }
+    window.delTodo=(i)=>{ todos.splice(i,1); localStorage.todos=JSON.stringify(todos); renderTodos(); };
+    document.getElementById('addTodoBtn').onclick=()=>{ let v=document.getElementById('todoInput').value.trim(); if(v){ todos.push(v); localStorage.todos=JSON.stringify(todos); renderTodos(); document.getElementById('todoInput').value=''; } };
+    renderTodos();
+    document.getElementById('saveNoteBtn').onclick=()=>{ localStorage.notepad=document.getElementById('notepad').value; alert('已儲存'); };
+    if(localStorage.notepad) document.getElementById('notepad').value=localStorage.notepad;
+
+    // 遊戲初始化（簡化版）
+    let snakeCanvas=document.getElementById('snakeCanvas'); if(snakeCanvas){ let ctx=snakeCanvas.getContext('2d'); let snake=[[10,10]], dir=[1,0], food=[15,15], score=0; function drawSnake(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,200,200); ctx.fillStyle='#0f0'; snake.forEach(p=>ctx.fillRect(p[0]*10,p[1]*10,9,9)); ctx.fillStyle='#f00'; ctx.fillRect(food[0]*10,food[1]*10,9,9); document.getElementById('snakeScore').innerHTML=score; } function moveSnake(){ let h=[snake[0][0]+dir[0], snake[0][1]+dir[1]]; if(h[0]===food[0]&&h[1]===food[1]){ score++; snake.unshift(h); food=[Math.floor(Math.random()*20), Math.floor(Math.random()*20)]; } else { snake.unshift(h); snake.pop(); } drawSnake(); } let snakeInt=setInterval(moveSnake,200); document.getElementById('snakeResetBtn').onclick=()=>{ snake=[[10,10]]; dir=[1,0]; score=0; drawSnake(); }; window.addEventListener('keydown',e=>{ if(e.key==='ArrowUp'&&dir[1]!==1) dir=[0,-1]; else if(e.key==='ArrowDown'&&dir[1]!==-1) dir=[0,1]; else if(e.key==='ArrowLeft'&&dir[0]!==1) dir=[-1,0]; else if(e.key==='ArrowRight'&&dir[0]!==-1) dir=[1,0]; }); drawSnake(); }
+    let canvas2048=document.getElementById('game2048Canvas'); if(canvas2048){ let ctx=canvas2048.getContext('2d'); let grid=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]; let score2048=0; function draw2048(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,200,200); for(let i=0;i<4;i++) for(let j=0;j<4;j++) if(grid[i][j]){ ctx.fillStyle='#ffd700'; ctx.fillRect(j*50,i*50,48,48); ctx.fillStyle='#000'; ctx.font='bold 14px sans-serif'; ctx.fillText(grid[i][j], j*50+18, i*50+30); } document.getElementById('score2048').innerHTML=score2048; } document.getElementById('reset2048Btn').onclick=()=>{ grid=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]; score2048=0; draw2048(); }; draw2048(); }
+    let whackCanvas=document.getElementById('whackCanvas'); if(whackCanvas){ let ctx=whackCanvas.getContext('2d'); let whackScore=0, active=-1; function drawWhack(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,200,200); for(let i=0;i<9;i++){ ctx.fillStyle=i===active?'#f00':'#666'; ctx.fillRect((i%3)*66,Math.floor(i/3)*66,64,64); } } setInterval(()=>{ active=Math.floor(Math.random()*9); drawWhack(); },800); whackCanvas.onclick=(e)=>{ let rect=whackCanvas.getBoundingClientRect(); let x=Math.floor((e.clientX-rect.left)/66), y=Math.floor((e.clientY-rect.top)/66); let idx=y*3+x; if(idx===active){ whackScore++; document.getElementById('whackScore').innerHTML=whackScore; active=-1; drawWhack(); } }; drawWhack(); document.getElementById('whackResetBtn').onclick=()=>{ whackScore=0; document.getElementById('whackScore').innerHTML=0; }; }
+    let memoryCards=['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼']; let flipped=[], matched=[]; function initMemory(){ let cards=[...memoryCards,...memoryCards]; for(let i=cards.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [cards[i],cards[j]]=[cards[j],cards[i]]; } let div=document.getElementById('memoryGame'); if(!div)return; div.innerHTML=''; cards.forEach((c,i)=>{ let btn=document.createElement('button'); btn.className='btn'; btn.textContent='?'; btn.onclick=()=>{ if(flipped.length<2&&!matched.includes(i)){ btn.textContent=c; flipped.push(i); if(flipped.length===2){ setTimeout(()=>{ if(cards[flipped[0]]===cards[flipped[1]]){ matched.push(flipped[0],flipped[1]); } div.children[flipped[0]].textContent='?'; div.children[flipped[1]].textContent='?'; flipped=[]; if(matched.length===16) alert('你贏了！'); },500); } } }; div.appendChild(btn); }); } document.getElementById('memoryResetBtn').onclick=()=>{ flipped=[]; matched=[]; initMemory(); }; initMemory();
+    let secret=Math.floor(Math.random()*100)+1; document.getElementById('guessBtn').onclick=()=>{ let g=parseInt(document.getElementById('guessInput').value); let msg=g===secret?'🎉猜中了！':(g<secret?'太小':'太大'); document.getElementById('guessResult').innerHTML=msg; if(g===secret) secret=Math.floor(Math.random()*100)+1; }; document.getElementById('newGameBtn').onclick=()=>{ secret=Math.floor(Math.random()*100)+1; document.getElementById('guessResult').innerHTML='新遊戲！'; };
+    let tetrisCanvas=document.getElementById('tetrisCanvas'); if(tetrisCanvas){ let ctx=tetrisCanvas.getContext('2d'); let grid=Array(20).fill().map(()=>Array(10).fill(0)); let tetrisScore=0; function drawTetris(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,150,300); for(let y=0;y<20;y++) for(let x=0;x<10;x++) if(grid[y][x]){ ctx.fillStyle='#ffd700'; ctx.fillRect(x*15,y*15,14,14); } } document.getElementById('tetrisReset').onclick=()=>{ grid=Array(20).fill().map(()=>Array(10).fill(0)); tetrisScore=0; document.getElementById('tetrisScore').innerHTML=0; drawTetris(); }; drawTetris(); }
+    let brickCanvas=document.getElementById('brickCanvas'); if(brickCanvas){ let ctx=brickCanvas.getContext('2d'); let ballX=125,ballY=280,ballDX=2,ballDY=-2,paddleX=100,brickScore=0; let bricks=[]; for(let i=0;i<5;i++){ bricks[i]=[]; for(let j=0;j<8;j++) bricks[i][j]=1; } function drawBrick(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,250,300); ctx.fillStyle='#ffd700'; for(let i=0;i<5;i++) for(let j=0;j<8;j++) if(bricks[i][j]) ctx.fillRect(j*30+5,i*15+5,28,12); ctx.fillStyle='#fff'; ctx.fillRect(paddleX,285,60,8); ctx.fillStyle='#f00'; ctx.fillRect(ballX,ballY,8,8); } function moveBrick(){ ballX+=ballDX; ballY+=ballDY; if(ballX<0||ballX>242) ballDX=-ballDX; if(ballY<0) ballDY=-ballDY; if(ballY>280&&ballX>paddleX-10&&ballX<paddleX+70) ballDY=-ballDY; for(let i=0;i<5;i++) for(let j=0;j<8;j++) if(bricks[i][j]&&ballX>j*30+5&&ballX<j*30+33&&ballY>i*15+5&&ballY<i*15+17){ bricks[i][j]=0; ballDY=-ballDY; brickScore+=10; document.getElementById('brickScore').innerHTML=brickScore; } drawBrick(); } let brickInt=setInterval(moveBrick,20); brickCanvas.addEventListener('touchmove',e=>{ let rect=brickCanvas.getBoundingClientRect(); let x=e.touches[0].clientX-rect.left; paddleX=Math.min(190,Math.max(0,x-30)); }); brickCanvas.addEventListener('mousemove',e=>{ let rect=brickCanvas.getBoundingClientRect(); let x=e.clientX-rect.left; paddleX=Math.min(190,Math.max(0,x-30)); }); drawBrick(); }
+    let board=['','','','','','','','',''], turn='X'; let tttDiv=document.getElementById('ticTacToe'); function renderTTT(){ if(!tttDiv)return; tttDiv.innerHTML=''; for(let i=0;i<9;i++){ let btn=document.createElement('button'); btn.className='btn'; btn.textContent=board[i]; btn.onclick=()=>{ if(board[i]===''){ board[i]=turn; turn=turn==='X'?'O':'X'; renderTTT(); } }; tttDiv.appendChild(btn); } let winner=checkWinner(); if(winner) document.getElementById('tttResult').innerHTML=`${winner}獲勝！`; else if(board.every(c=>c!=='')) document.getElementById('tttResult').innerHTML='平手！'; else document.getElementById('tttResult').innerHTML=`輪到${turn}`; } function checkWinner(){ let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(let l of lines) if(board[l[0]]&&board[l[0]]===board[l[1]]&&board[l[1]]===board[l[2]]) return board[l[0]]; return null; } document.getElementById('tttReset').onclick=()=>{ board=['','','','','','','','','']; turn='X'; renderTTT(); }; renderTTT();
+    let sudokuBoard=Array(9).fill().map(()=>Array(9).fill(0)); function generateSudoku(){ let nums=[1,2,3,4,5,6,7,8,9]; for(let i=0;i<9;i++) for(let j=0;j<9;j++) sudokuBoard[i][j]=nums[(i*3+Math.floor(i/3)+j)%9]; } function renderSudoku(){ let div=document.getElementById('sudokuGrid'); if(!div)return; div.innerHTML=''; for(let i=0;i<9;i++) for(let j=0;j<9;j++){ let cell=document.createElement('div'); cell.style.background='#444'; cell.style.padding='4px'; cell.style.textAlign='center'; cell.style.cursor='pointer'; cell.textContent=sudokuBoard[i][j]||''; cell.onclick=()=>{ let val=prompt('輸入數字1-9',sudokuBoard[i][j]); if(val&&val>=1&&val<=9) sudokuBoard[i][j]=parseInt(val); renderSudoku(); }; div.appendChild(cell); } } document.getElementById('sudokuReset').onclick=()=>{ generateSudoku(); renderSudoku(); }; generateSudoku(); renderSudoku();
+    let playerHand=[], dealerHand=[], deck=[], gameOver=false; function initDeck(){ let suits=['♠','♥','♣','♦']; let values=['A','2','3','4','5','6','7','8','9','10','J','Q','K']; deck=[]; for(let s of suits) for(let v of values) deck.push(v+s); for(let i=deck.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; } } function cardValue(card){ let v=card.slice(0,-1); if(v==='A') return 11; if(['K','Q','J'].includes(v)) return 10; return parseInt(v); } function handValue(hand){ let sum=0, aces=0; for(let c of hand){ let v=cardValue(c); if(v===11) aces++; sum+=v; } while(sum>21&&aces>0){ sum-=10; aces--; } return sum; } function updateBlackjack(){ let pSum=handValue(playerHand); let dSum=handValue(dealerHand); if(gameOver){ if(pSum>21) document.getElementById('blackjackResult').innerHTML=`你的牌:${playerHand.join(',')} (${pSum})<br>莊家:${dealerHand.join(',')} (${dSum})<br>你爆牌了！`; else if(dSum>21||pSum>dSum) document.getElementById('blackjackResult').innerHTML=`你的牌:${playerHand.join(',')} (${pSum})<br>莊家:${dealerHand.join(',')} (${dSum})<br>你贏了！`; else if(pSum<dSum) document.getElementById('blackjackResult').innerHTML=`你的牌:${playerHand.join(',')} (${pSum})<br>莊家:${dealerHand.join(',')} (${dSum})<br>輸了！`; else document.getElementById('blackjackResult').innerHTML=`你的牌:${playerHand.join(',')} (${pSum})<br>莊家:${dealerHand.join(',')} (${dSum})<br>平手！`; } else { document.getElementById('blackjackResult').innerHTML=`你的牌:${playerHand.join(',')} (${pSum})<br>莊家:${dealerHand[0]},?`; } } function newGame(){ initDeck(); playerHand=[deck.pop(),deck.pop()]; dealerHand=[deck.pop(),deck.pop()]; gameOver=false; updateBlackjack(); } document.getElementById('blackjackHit').onclick=()=>{ if(!gameOver&&handValue(playerHand)<21){ playerHand.push(deck.pop()); if(handValue(playerHand)>21) gameOver=true; updateBlackjack(); } }; document.getElementById('blackjackStand').onclick=()=>{ while(handValue(dealerHand)<17) dealerHand.push(deck.pop()); gameOver=true; updateBlackjack(); }; document.getElementById('blackjackReset').onclick=()=>{ newGame(); }; newGame();
+    let slotItems=['🍒','🍊','🍋','🍉','⭐','7️⃣']; document.getElementById('slotBtn').onclick=()=>{ let s1=slotItems[Math.floor(Math.random()*6)], s2=slotItems[Math.floor(Math.random()*6)], s3=slotItems[Math.floor(Math.random()*6)]; document.getElementById('slot1').innerHTML=s1; document.getElementById('slot2').innerHTML=s2; document.getElementById('slot3').innerHTML=s3; if(s1===s2&&s2===s3) document.getElementById('slotResult').innerHTML='🎉 恭喜中獎！ 🎉'; else document.getElementById('slotResult').innerHTML='銘謝惠顧'; };
+    let clickCount=0, clickTestRunning=false; document.getElementById('clickTestBtn').onclick=()=>{ if(clickTestRunning) return; clickCount=0; clickTestRunning=true; document.getElementById('clickTestResult').innerHTML='⚡ 快點擊！剩餘10秒'; let start=Date.now(); let interval=setInterval(()=>{ let remaining=10-Math.floor((Date.now()-start)/1000); if(remaining<=0){ clearInterval(interval); clickTestRunning=false; document.getElementById('clickTestResult').innerHTML=`🎯 你點擊了 ${clickCount} 次！`; } else document.getElementById('clickTestResult').innerHTML=`⚡ 點擊次數:${clickCount} 剩餘${remaining}秒`; },100); let clickHandler=()=>{ if(clickTestRunning) clickCount++; }; document.getElementById('clickTestBtn').onclick=null; document.body.addEventListener('click',clickHandler); setTimeout(()=>{ document.body.removeEventListener('click',clickHandler); document.getElementById('clickTestBtn').onclick=arguments.callee; },10000); };
+    let reactionStart=false; let reactionBox=document.getElementById('reactionBox'); reactionBox.onclick=()=>{ if(!reactionStart){ reactionBox.style.background='#2ed573'; reactionBox.innerHTML='等待變色...'; reactionStart=true; setTimeout(()=>{ let start=Date.now(); reactionBox.style.background='#ffd700'; reactionBox.innerHTML='點擊！'; reactionBox.onclick=()=>{ let time=Date.now()-start; document.getElementById('reactionResult').innerHTML=`反應時間: ${time}ms`; reactionBox.style.background='#e74c3c'; reactionBox.innerHTML='點擊開始'; reactionStart=false; }; },Math.random()*3000+1000); } };
+    let gemCanvas=document.getElementById('gemCanvas'); if(gemCanvas){ let ctx=gemCanvas.getContext('2d'); let gems=['🔴','🟠','🟡','🟢','🔵','🟣']; let gemBoard=Array(8).fill().map(()=>Array(8).fill().map(()=>gems[Math.floor(Math.random()*6)])); let gemScore=0; function drawGems(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,200,200); for(let i=0;i<8;i++) for(let j=0;j<8;j++){ ctx.fillStyle='#444'; ctx.fillRect(j*25,i*25,23,23); ctx.fillStyle='#fff'; ctx.font='14px sans-serif'; ctx.fillText(gemBoard[i][j], j*25+6, i*25+18); } } document.getElementById('gemReset').onclick=()=>{ gemBoard=Array(8).fill().map(()=>Array(8).fill().map(()=>gems[Math.floor(Math.random()*6)])); gemScore=0; document.getElementById('gemScore').innerHTML=0; drawGems(); }; drawGems(); }
+    let sokoMap=[[1,1,1,1,1],[1,0,0,0,1],[1,0,2,0,1],[1,0,3,0,1],[1,1,1,1,1]]; let sokoPlayer={x:2,y:2}; let sokoCanvas=document.getElementById('sokobanCanvas'); if(sokoCanvas){ let ctx=sokoCanvas.getContext('2d'); function drawSokoban(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,200,200); for(let i=0;i<5;i++) for(let j=0;j<5;j++){ if(sokoMap[i][j]===1) ctx.fillStyle='#444'; else ctx.fillStyle='#222'; ctx.fillRect(j*40,i*40,38,38); if(sokoMap[i][j]===2){ ctx.fillStyle='#ffd700'; ctx.fillRect(j*40+5,i*40+5,28,28); } else if(sokoMap[i][j]===3){ ctx.fillStyle='#ff6b6b'; ctx.fillRect(j*40+5,i*40+5,28,28); } } ctx.fillStyle='#0f0'; ctx.fillRect(sokoPlayer.y*40+10,sokoPlayer.x*40+10,20,20); } function moveSoko(dx,dy){ let nx=sokoPlayer.x+dx, ny=sokoPlayer.y+dy; if(sokoMap[nx][ny]!==1){ if(sokoMap[nx][ny]===2){ let nnx=nx+dx, nny=ny+dy; if(sokoMap[nnx][nny]===0){ sokoMap[nx][ny]=0; sokoMap[nnx][nny]=2; sokoPlayer.x=nx; sokoPlayer.y=ny; } } else { sokoPlayer.x=nx; sokoPlayer.y=ny; } drawSokoban(); } } document.getElementById('sokoUp').onclick=()=>moveSoko(-1,0); document.getElementById('sokoDown').onclick=()=>moveSoko(1,0); document.getElementById('sokoLeft').onclick=()=>moveSoko(0,-1); document.getElementById('sokoRight').onclick=()=>moveSoko(0,1); document.getElementById('sokoReset').onclick=()=>{ sokoMap=[[1,1,1,1,1],[1,0,0,0,1],[1,0,2,0,1],[1,0,3,0,1],[1,1,1,1,1]]; sokoPlayer={x:2,y:2}; drawSokoban(); }; drawSokoban(); }
+    // 踩地雷
+    let mineBoard = [], mineRows = 9, mineCols = 9, mineCount = 10;
+    function initMine() {
+        mineBoard = Array(mineRows).fill().map(() => Array(mineCols).fill({ revealed: false, mine: false, adjacent: 0 }));
+        let mines = 0;
+        while(mines < mineCount) { let r = Math.floor(Math.random() * mineRows); let c = Math.floor(Math.random() * mineCols); if(!mineBoard[r][c].mine) { mineBoard[r][c].mine = true; mines++; } }
+        for(let r=0; r<mineRows; r++) for(let c=0; c<mineCols; c++) if(!mineBoard[r][c].mine) { let cnt = 0; for(let dr=-1; dr<=1; dr++) for(let dc=-1; dc<=1; dc++) if(r+dr>=0 && r+dr<mineRows && c+dc>=0 && c+dc<mineCols && mineBoard[r+dr][c+dc].mine) cnt++; mineBoard[r][c].adjacent = cnt; }
+        renderMine();
+    }
+    function renderMine() {
+        let div = document.getElementById('mineGrid');
+        div.innerHTML = '';
+        for(let r=0; r<mineRows; r++) for(let c=0; c<mineCols; c++) {
+            let cell = document.createElement('div'); cell.className = 'mine-cell';
+            if(mineBoard[r][c].revealed) { cell.style.background = '#888'; if(mineBoard[r][c].mine) cell.textContent = '💣'; else cell.textContent = mineBoard[r][c].adjacent > 0 ? mineBoard[r][c].adjacent : ''; }
+            cell.onclick = () => { if(mineBoard[r][c].mine) { alert('踩到地雷！遊戲結束'); initMine(); } else { revealCell(r,c); } };
+            div.appendChild(cell);
+        }
+    }
+    function revealCell(r,c) { if(r<0 || r>=mineRows || c<0 || c>=mineCols || mineBoard[r][c].revealed) return; mineBoard[r][c].revealed = true; if(mineBoard[r][c].adjacent === 0) for(let dr=-1; dr<=1; dr++) for(let dc=-1; dc<=1; dc++) revealCell(r+dr, c+dc); renderMine(); }
+    document.getElementById('mineResetBtn').onclick = initMine;
+    initMine();
+    // 連連看
+    let matchCards = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼']; let matchSelected = null; let matchScore = 0;
+    function initMatch() { let cards = [...matchCards, ...matchCards]; for(let i=cards.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [cards[i],cards[j]]=[cards[j],cards[i]]; } let div = document.getElementById('matchGrid'); div.innerHTML = ''; cards.forEach((c, i) => { let card = document.createElement('div'); card.className = 'match-card'; card.textContent = '?'; card.dataset.value = c; card.onclick = () => { if(matchSelected === null) { card.textContent = c; matchSelected = { el: card, val: c, idx: i }; } else if(matchSelected.idx !== i) { card.textContent = c; if(matchSelected.val === c) { card.style.visibility = 'hidden'; matchSelected.el.style.visibility = 'hidden'; matchScore++; if(matchScore === 8) alert('你贏了！'); } else { setTimeout(() => { card.textContent = '?'; matchSelected.el.textContent = '?'; }, 500); } matchSelected = null; } }; div.appendChild(card); }); }
+    document.getElementById('matchResetBtn').onclick = () => { matchSelected = null; matchScore = 0; initMatch(); }; initMatch();
+    // 彈珠台
+    let pinballCanvas = document.getElementById('pinballCanvas'); if(pinballCanvas){ let ctx = pinballCanvas.getContext('2d'); let ballX=125, ballY=250, ballDX=2, ballDY=-2, paddleX=100, pinballScore=0; let bricks = []; for(let i=0;i<5;i++){ bricks[i]=[]; for(let j=0;j<8;j++) bricks[i][j]=1; } function drawPinball(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,250,300); ctx.fillStyle='#ffd700'; for(let i=0;i<5;i++) for(let j=0;j<8;j++) if(bricks[i][j]) ctx.fillRect(j*30+5,i*15+5,28,12); ctx.fillStyle='#fff'; ctx.fillRect(paddleX,285,60,8); ctx.fillStyle='#f00'; ctx.fillRect(ballX,ballY,8,8); } function movePinball(){ ballX+=ballDX; ballY+=ballDY; if(ballX<0||ballX>242) ballDX=-ballDX; if(ballY<0) ballDY=-ballDY; if(ballY>280&&ballX>paddleX-10&&ballX<paddleX+70) ballDY=-ballDY; for(let i=0;i<5;i++) for(let j=0;j<8;j++) if(bricks[i][j]&&ballX>j*30+5&&ballX<j*30+33&&ballY>i*15+5&&ballY<i*15+17){ bricks[i][j]=0; ballDY=-ballDY; pinballScore+=10; document.getElementById('pinballScore').innerHTML=pinballScore; } drawPinball(); } let pinballInt = setInterval(movePinball,20); pinballCanvas.addEventListener('touchmove',e=>{ let rect=pinballCanvas.getBoundingClientRect(); let x=e.touches[0].clientX-rect.left; paddleX=Math.min(190,Math.max(0,x-30)); }); pinballCanvas.addEventListener('mousemove',e=>{ let rect=pinballCanvas.getBoundingClientRect(); let x=e.clientX-rect.left; paddleX=Math.min(190,Math.max(0,x-30)); }); drawPinball(); }
+    // 乒乓球
+    let pingpongCanvas = document.getElementById('pingpongCanvas'); if(pingpongCanvas){ let ctx = pingpongCanvas.getContext('2d'); let ballX=150, ballY=100, ballDX=2, ballDY=2, leftPaddle=80, rightPaddle=80, leftScore=0, rightScore=0; function drawPingpong(){ ctx.fillStyle='#222'; ctx.fillRect(0,0,300,200); ctx.fillStyle='#fff'; ctx.fillRect(10,leftPaddle,10,40); ctx.fillRect(280,rightPaddle,10,40); ctx.fillStyle='#f00'; ctx.fillRect(ballX-5,ballY-5,10,10); ctx.fillStyle='#fff'; ctx.font='12px sans-serif'; ctx.fillText(`${leftScore}`, 50, 20); ctx.fillText(`${rightScore}`, 250, 20); } function movePingpong(){ ballX+=ballDX; ballY+=ballDY; if(ballY<0||ballY>190) ballDY=-ballDY; if(ballX<20 && ballX>10 && ballY>leftPaddle && ballY<leftPaddle+40) ballDX=-ballDX; if(ballX>280 && ballX<290 && ballY>rightPaddle && ballY<rightPaddle+40) ballDX=-ballDX; if(ballX<0) { rightScore++; ballX=150; ballY=100; ballDX=2; ballDY=2; } if(ballX>300) { leftScore++; ballX=150; ballY=100; ballDX=-2; ballDY=2; } document.getElementById('leftScore').innerHTML=leftScore; document.getElementById('rightScore').innerHTML=rightScore; drawPingpong(); } let pingpongInt = setInterval(movePingpong,30); pingpongCanvas.addEventListener('touchmove',e=>{ let rect=pingpongCanvas.getBoundingClientRect(); let y1=e.touches[0].clientY-rect.top-20; let y2=e.touches[1]?e.touches[1].clientY-rect.top-20:null; if(y1) leftPaddle=Math.min(160,Math.max(0,y1)); if(y2) rightPaddle=Math.min(160,Math.max(0,y2)); }); drawPingpong(); }
+    // 迷宮
+    let maze = Array(10).fill().map(()=>Array(10).fill(1)); let mazePos = {x:0, y:0}; let mazeEnd = {x:9, y:9};
+    function initMaze(){ for(let i=0;i<10;i++) for(let j=0;j<10;j++) maze[i][j] = (Math.random()>0.3)?0:1; maze[0][0]=0; maze[9][9]=0; mazePos={x:0,y:0}; renderMaze(); document.getElementById('mazeResult').innerHTML=''; }
+    function renderMaze(){ let div = document.getElementById('mazeGrid'); div.innerHTML = ''; for(let i=0;i<10;i++) for(let j=0;j<10;j++){ let cell = document.createElement('div'); cell.style.background = maze[i][j]===1 ? '#555' : '#333'; cell.style.aspectRatio = '1'; cell.style.borderRadius = '2px'; cell.style.display = 'flex'; cell.style.alignItems = 'center'; cell.style.justifyContent = 'center'; if(i===mazePos.x && j===mazePos.y) { cell.style.background = '#0f0'; cell.textContent = '😀'; } else if(i===mazeEnd.x && j===mazeEnd.y) cell.style.background = '#f00'; div.appendChild(cell); } }
+    function moveMaze(dx,dy){ let nx=mazePos.x+dx, ny=mazePos.y+dy; if(nx>=0 && nx<10 && ny>=0 && ny<10 && maze[nx][ny]!==1){ mazePos={x:nx, y:ny}; renderMaze(); if(nx===mazeEnd.x && ny===mazeEnd.y) document.getElementById('mazeResult').innerHTML='🎉 恭喜走出迷宮！ 🎉'; } }
+    document.getElementById('mazeResetBtn').onclick = initMaze;
+    document.addEventListener('keydown', e=>{ if(e.key==='ArrowUp') moveMaze(-1,0); if(e.key==='ArrowDown') moveMaze(1,0); if(e.key==='ArrowLeft') moveMaze(0,-1); if(e.key==='ArrowRight') moveMaze(0,1); });
+    initMaze();
+</script>
+</body>
+</html>
